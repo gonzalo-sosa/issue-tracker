@@ -1,7 +1,6 @@
-import { Status } from '@prisma/client';
-import { Card, Flex, Text } from '@radix-ui/themes';
-import Link from 'next/link';
-import React from 'react';
+import { Card, Flex, Text } from "@radix-ui/themes";
+import Link from "next/link";
+import { Status } from "@/app/lib/enums";
 
 interface Props {
   open: number;
@@ -15,13 +14,13 @@ const IssueSummary = ({ open, inProgress, closed }: Props) => {
     value: number;
     status: Status;
   }[] = [
-    { label: 'Open Issues', value: open, status: 'OPEN' },
+    { label: "Open Issues", value: open, status: Status.OPEN },
     {
-      label: 'In-progress Issues',
+      label: "In-progress Issues",
       value: inProgress,
-      status: 'IN_PROGRESS',
+      status: Status.IN_PROGRESS,
     },
-    { label: 'Closed Issues', value: closed, status: 'CLOSED' },
+    { label: "Closed Issues", value: closed, status: Status.CLOSED },
   ];
 
   return (
@@ -30,12 +29,14 @@ const IssueSummary = ({ open, inProgress, closed }: Props) => {
         <Card key={container.label}>
           <Flex direction="column" gap="1">
             <Link
-              className='text-sm font-medium'
+              className="text-sm font-medium"
               href={`/issues/list?status=${container.status}`}
             >
               {container.label}
             </Link>
-            <Text size="5" className='font-bold'>{container.value}</Text>
+            <Text size="5" className="font-bold">
+              {container.value}
+            </Text>
           </Flex>
         </Card>
       ))}
