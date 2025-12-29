@@ -1,18 +1,18 @@
-import GoogleProvider from 'next-auth/providers/google';
-import { PrismaAdapter } from '@next-auth/prisma-adapter';
-import prisma from '@/prisma/client';
-import { NextAuthOptions } from 'next-auth';
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import type { NextAuthConfig } from "next-auth";
+import GoogleProvider from "next-auth/providers/google";
+import prisma from "@/prisma/client";
 
-const authOptions: NextAuthOptions = {
+const authOptions: NextAuthConfig = {
   adapter: PrismaAdapter(prisma),
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: process.env.AUTH_GOOGLE_ID,
+      clientSecret: process.env.AUTH_GOOGLE_SECRET,
     }),
   ],
   session: {
-    strategy: 'jwt',
+    strategy: "jwt",
   },
 };
 
