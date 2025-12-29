@@ -1,31 +1,16 @@
-import React from 'react'
-import prisma from '@/prisma/client'
-import { notFound } from 'next/navigation'
-import dynamic from 'next/dynamic';
-import IssueFormSkeleton from './loading';
+import { notFound } from "next/navigation";
+import prisma from "@/prisma/client";
+import IssueForm from "../../_components/DynamicIssueForm";
 
-const IssueForm = dynamic(
-  () => import('@/app/issues/_components/IssueForm'),
-  { 
-    ssr: false, 
-    loading: () => <IssueFormSkeleton />
-  }
-)
-
-interface Props {
-  params: { id: string }
-}
-
-const EditIssuePage = async ({ params }: Props) => {
+const EditIssuePage = async ({ params }: PageProps<"/issues/edit/[id]">) => {
+  const ps = await params;
   const issue = await prisma.issue.findUnique({
-    where: { id: parseInt(params.id)}
+    where: { id: parseInt(ps.id, 10) },
   });
 
   if (!issue) notFound();
 
-  return (
-    <IssueForm issue={issue} />
-  )
-}
+  return <IssueForm issue={issue} />;
+};
 
-export default EditIssuePage
+export default EditIssuePage;
