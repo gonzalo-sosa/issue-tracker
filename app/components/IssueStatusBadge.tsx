@@ -1,22 +1,19 @@
-import { Status } from '@prisma/client'
-import { Badge } from '@radix-ui/themes'
-import React from 'react'
+import { Badge } from "@radix-ui/themes";
+import type { Status } from "@/app/lib/enums";
 
 const statusMap: Record<
-  Status, 
-  { label: string, color: 'red' | 'violet' | 'green' }
+  Status,
+  { label: string; color: "red" | "violet" | "green" }
 > = {
-  OPEN: { label: 'Open', color: 'red' },
-  IN_PROGRESS: { label: 'In Progress', color: 'violet' },
-  CLOSED: { label: 'Closed', color: 'green' }
+  OPEN: { label: "Open", color: "red" },
+  IN_PROGRESS: { label: "In Progress", color: "violet" },
+  CLOSED: { label: "Closed", color: "green" },
 };
 
 const IssueStatusBadge = ({ status }: { status: Status }) => {
   return (
-    <Badge color={statusMap[status].color}>
-      {statusMap[status].label}
-    </Badge>
-  )
-}
+    <Badge color={statusMap[status].color}>{statusMap[status].label}</Badge>
+  );
+};
 
-export default IssueStatusBadge
+export default IssueStatusBadge;
