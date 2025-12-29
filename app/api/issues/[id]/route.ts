@@ -1,14 +1,13 @@
-import authOptions from "@/app/auth/authOptions";
+import { type NextRequest, NextResponse } from "next/server";
 import { patchIssueSchema } from "@/app/validationSchemas";
+import { auth } from "@/auth";
 import prisma from "@/prisma/client";
-import { getServerSession } from "next-auth";
-import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: RouteContext<"/api/issues/[id]">,
 ) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session) return NextResponse.json({}, { status: 401 });
 
   const body = await request.json();
@@ -25,27 +24,24 @@ export async function PATCH(
       where: { id: assignedToUserId },
     });
     if (!user)
-      return NextResponse.json(
-        { error: "Invalid user." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid user." }, { status: 400 });
   }
 
+  const { id } = await params;
+  const issueId = parseInt(id, 10);
+
   const issue = await prisma.issue.findUnique({
-    where: { id: parseInt(params.id) },
+    where: { id: issueId },
   });
   if (!issue)
-    return NextResponse.json(
-      { error: "Invalid issue" },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: "Invalid issue" }, { status: 404 });
 
   const updatedIssue = await prisma.issue.update({
     where: { id: issue.id },
     data: {
       title,
       description,
-      assignedToUserId
+      assignedToUserId,
     },
   });
 
@@ -53,21 +49,21 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
+  _request: NextRequest,
+  { params }: RouteContext<"/api/issues/[id]">,
 ) {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   if (!session) return NextResponse.json({}, { status: 401 });
 
+  const { id } = await params;
+  const issueId = parseInt(id, 10);
+
   const issue = await prisma.issue.findUnique({
-    where: { id: parseInt(params.id) },
+    where: { id: issueId },
   });
 
   if (!issue)
-    return NextResponse.json(
-      { error: "Invalid issue" },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: "Invalid issue" }, { status: 404 });
 
   await prisma.issue.delete({
     where: { id: issue.id },
